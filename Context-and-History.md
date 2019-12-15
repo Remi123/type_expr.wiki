@@ -9,7 +9,7 @@ However, while using my equivalent of Boost(not yet!)::tmp, I always ended up wi
 Also, I was able to reproduce fork_ ( a less optimal version of tee_ ) but I ended up with the same problem : Each meta-function were returning by default a list_<Ts...> of the results, but I could now say wether to keep things wrap or not. 
 <details><summary>More details</summary>
 <p>
-Given `list_<Rs1...>, list_<Rs2...>` , I could not find a way to express that I wanted to end with `list_<Rs1...>,Rs2...` or `Rs1...,list_<Rs2...>`
+Given list_< Rs1... >, list_< Rs2... > , I could not find a way to express that I wanted to end with list_< Rs1... >,Rs2... or Rs1...,list_< Rs2... >
 </p>
 </details>
 This was... a strange problem. Something wasn't right and all my workaround felt half baked. Even Odin's solution wasn't satisfying. Only the last meta-functions before the Continuation type was able to be set to identity_. 
