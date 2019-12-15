@@ -11,16 +11,72 @@ A new "style" of meta-programming was introduce recently under the name of Conti
 ```C++
 using namespace rage;
 template<typename ... Ts> using pipe_t = pipe_<Ts...>::type;
-static_assert(pipe_t<input<int>, is_<int>>::value," equivalent as writing std::is_same<int,int>::type::value");
+static_assert(pipe_t<input<int>, is_<int>>::value,
+              "equivalent as writing std::is_same<int,int>::type::value");
 // if you are familiar with std::type_traits, this sound familiar yet so strange
 
 static_assert(pipe_t<input<i<6>>, plus_<i<4>> , minus_<i<2>>, is_<i<8>>>::value," ");
 // Ok now we are chaining meta-functions to get i<8>
 ```
 
+Before continuing, I'll setup some definitions just so that we can understand each others : 
+
+<details><summary>Definitions</summary>
+<p>
+1. A type is any class, struct, enum, etc... and it include int, void, etc...
+` std::integral_constant<bool, true>` is a type.
+
+2. A meta-container is anything related to variadic template. The most simple meta-container is 
+```C++
+template<typename ... Ts>
+struct type_list {
+  typedef type_list type;
+}; // now you can write type_list<int,void,float,Circle,...>. Another example is std::tuple<...>
+```   
+
+3. A meta-function is any class with a static member class named ::type which served as an alias 
+for another type which carry some meaning. std::is_same<Ta,Tb> is a metafunction because it 
+contain a ::type which is either std::integral_constant<bool,true> or std::integral_constant<bool,false>.
+
+4. Meta-functor. It has multiple name among libraries. It's the equivalent of the call operator in a lambda. It's a variadic templated meta-function class all named `f< ... >` in ALL of our meta-function. Think of this as the implementation of our meta-function. Those meta-function are required to contain a typedef of the result that is named ::type. Simple Example : 
+```C++
+template<typename T>
+struct input 
+{
+  template<typename ...>
+  struct f
+  {
+    typedef T type;
+  };
+};
+// typename input<int>::template f<float,any_types...>::type will result in int.
+```
+
+5. Meta-Argument. The last example actually show them very clearly : 
+```C++
+typename input<int>::template f<float,any_types...>::type
+// input<meta-function's meta-arguments...>::template f<meta-functor's meta-arguments>::type
+```
+Technically, the meta-functions truly contains meta-arguments. The meta-functor's meta argument will always be the outputs of the last meta-function.
+
+6. Meta-Output. This is the resulting type of the meta-functions and meta-functor. Always an type-alias named ::type, either by typedef or templated alias. C++ unfortunately cannot return multiple types, and it's the same at compile time.
+
+7. Meta Caller. This is the glue that stick things together in a nice a readable way. It's a meta-function with only other meta-functions as meta-arguments. His functions is to get the meta-outputs of the meta-functions and put it the next meta-functions. Repeat until the end. In this library, the meta-caller is named pipe_
+```C++
+pipe_<input<void> ,  is_<void> >::type // Type is now std::integral_constant<bool,true>
+``` 
+If you deduce my chain of thought, you'd notice that the meta-caller is actually also a meta-function. 
+```C++
+pipe_<input<void>, pipe_<is_<void>> >::type // Exactly the same as the previous example.
+```
+8. Meta-Input. The name of our meta-function for inputs is actually input<Ts...> and it has some differenceas the one in this example. pipe_ actually specialize to do some optimization with input<ts...> and any input<T> will pass T as a meta-argument, not itself(input<T>).
+</p>
+</details>
+
+
 ## Comparison with similar libraries boost(not yet!)::tmp and CppML 
 
-While very powerful in their own right, I've disliked that the interface of their meta-functions were tightly coupled with nested template limitation . Every single one of theirs was required by design to be a type reserved for the continuation. I found a way to wrote a pipe meta-function to workaround it but needed to rewrote the library from the ground up to made it work as I wanted to. 
+While very powerful in their own right, I've disliked that the interface of their meta-functions were tightly coupled with nested template limitation . Every last type of theirs meta-function was required by design to be a type reserved for the continuation. I found a way to wrote a pipe meta-function to workaround it but needed to rewrote the library from the ground up to made it work as I wanted to. 
 
 <details><summary>More details</summary>
 <p>
