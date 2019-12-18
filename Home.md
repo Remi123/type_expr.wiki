@@ -9,7 +9,7 @@ We'll try to go somewhere in the middle with me rambling about stuffs along the 
 ## Elevator Pitch
 A new "style" of meta-programming was introduce recently under the name of Continuation ( boost(not yet!)::tmp by Odin Holmes ) or Continuation Pipeline (CppML by Ziga Sajovic). The goal is to nest templates types and use a dispatcher to use those types as a function. Each nest wrap a function that is apply to a list of types. I've found a way to integrate a better sequence of function and this completely changed how I do meta-programming.
 ```C++
-using namespace rage;
+using namespace te;
 template<typename ... Ts> using pipe_t = pipe_<Ts...>::type;
 static_assert(pipe_t<input<int>, is_<int>>::value,
               "equivalent as writing std::is_same<int,int>::type::value");
@@ -57,12 +57,12 @@ static_assert(call_<remove_if_<lift_<is_even>, listify_<is_<ls_<int_<1>,int_<3>>
 ```
 
 
-If we compare it to rage's equivalent with this "syntax protocol" : 
+If we compare it to type_expr's equivalent with this "syntax protocol" : 
 ```C++
      pipe_< MetaFunction_1 , MetaFunction_2 , MetaFunction_3>::type
      // Each meta-function take the output of the previous one as input and pass it to the next.
 
-using namespace rage;
+using namespace te;
 static_assert(
 pipe_< input<i<1>,i<2>,i<3>>, 
        remove_if_<lift_<is_even>>, // <-- lift_ is a customization point.
