@@ -60,6 +60,8 @@ If you deduce my chain of thought, you'd notice that the meta-caller is actually
 pipe_<input<void>, pipe_<is_<void>> >::type // Exactly the same as the previous example.
 ```
 
+9. Meta-Predicated . Contrary to run-time code, the meaning of a compile-time predicate is a lot less versatile. It's a quoted-metafunction where the resulting type is either std::integral_constant<bool,true> or std::integral_constant<bool,false>. Not convertible to one of them, nor any other trick. All of our quoted-metafunction beginning with `is_*` are made to be a correct meta-predicated
+
 
 ***
 
