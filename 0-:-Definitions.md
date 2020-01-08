@@ -51,13 +51,13 @@ typename remove_if_<lift_<std::is_empty>>::template f<int,float,...>::type
 
 7. Meta-Input. The name of our meta-function for inputs is actually input<Ts...> and it has some difference as the one in this example. pipe_ actually specialize to do some optimization with input<ts...> and any input<T> with one meta-argument will pass T as a meta-argument, not itself(input<T>).
 
-8. Meta Caller. This is the glue that stick things together in a nice and readable way. It's a quoted meta-function with only other quoted meta-functions as meta-arguments. His functions is to get the meta-outputs of the quoted meta-functions and put it the next quoted meta-functions. Repeat until the end. In this library, the meta-caller is named pipe_
+8. Meta Caller. This is the glue that stick things together in a nice and readable way. It's a quoted meta-function with only other quoted meta-functions as meta-arguments. His functions is to get the meta-outputs of the quoted meta-functions and put it the next quoted meta-functions. Repeat until the end. In this library, the meta-caller is named eval_pipe_
 ```C++
-pipe_<input<void> ,  is_<void> >::type // Type is now std::integral_constant<bool,true>
+eval_pipe_<input<void> ,  is_<void> > // Type is now std::integral_constant<bool,true>
 ``` 
-If you deduce my chain of thought, you'd notice that the meta-caller is actually also a quoted meta-function. 
+If you deduce my chain of thought, you'd notice that the meta-caller is actually also a quoted meta-function. However, due to some rules of instanciation, pipe_<...> doesn't resolve it's type immediatly, only when eval_type_<...> calls it.
 ```C++
-pipe_<input<void>, pipe_<is_<void>> >::type // Exactly the same as the previous example.
+eval_pipe_<input<void>, pipe_<is_<void>> > // Exactly the same as the previous example.
 ```
 
 9. Meta-Predicated . Contrary to run-time code, the meaning of a compile-time predicate is a lot less versatile. It's a quoted-metafunction where the resulting type is either std::integral_constant<bool,true> or std::integral_constant<bool,false>. Not convertible to one of them, nor any other trick. All of our quoted-metafunction beginning with `is_*` are made to be a correct meta-predicated
