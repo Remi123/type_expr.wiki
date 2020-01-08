@@ -1,6 +1,6 @@
 Let's start with the types that you'll play with all the times :
 
-pipe_<Fs...> is our meta-caller. It call each _Fs_ and put it's output into the next _Fs_. It's the only quoted meta-function to have a static member _::type_ (Note : We found a surprising behavior which will result in a change but the workaround wasn't decide yet due. Technically a minor breaking change, but since we are very early in the development phase I'm allowed to do this.).
+eval_pipe_<Fs...> is our meta-caller. It call each _Fs_ and put it's output into the next _Fs_. If you want to use it as a continuation, please use pipe_ with the eval. eval_pipe_<Fs...> is an alias to pipe_<Fs...>::template f<>::type which resolve to a result type.
 
 std::integral_constant<T,T value> is the standard non-type constant wrapper. We are only using std::integral_constant<int,int value> since conversion from negative value to unsigned int would result in surprising behavior ( clang forbid it, but on GCC, integral_constant<unsigned int, -1> would result in integral_constant<unsigned int,4294967295> which is surprising to say the least. Please don't make your job harder and simply use int.
 We provide an templated alias ```i<int N>``` as a readability helper so you can write `i<5>` as an alias to `std::integral_constant<int,5>`.
