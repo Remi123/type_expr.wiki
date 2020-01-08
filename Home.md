@@ -10,12 +10,11 @@ We'll try to go somewhere in the middle with me rambling about stuffs along the 
 A new "style" of meta-programming was introduce recently under the name of Continuation ( boost(not yet!)::tmp by Odin Holmes ) or Continuation Pipeline (CppML by Ziga Sajovic). The goal is to nest templates types and use a dispatcher to use those types as a function. Each nest wrap a function that is apply to a list of types. I've found a way to integrate a better sequence of function and this completely changed how I do meta-programming.
 ```C++
 using namespace type_expr;
-template<typename ... Ts> using pipe_t = pipe_<Ts...>::type;
-static_assert(pipe_t<input<int>, is_<int>>::value,
+static_assert(eval_pipe_<input<int>, is_<int>>::value,
               "equivalent as writing std::is_same<int,int>::type::value");
 // if you are familiar with std::type_traits, this sound familiar yet so strange
 
-static_assert(pipe_t<input<i<6>>, plus_<i<4>> , minus_<i<2>>, is_<i<8>>>::value," ");
+static_assert(eval_pipe_<input<i<6>>, plus_<i<4>> , minus_<i<2>>, is_<i<8>>>::value," ");
 // Ok now we are chaining meta-functions to get i<8>
 ```
 
@@ -59,15 +58,15 @@ static_assert(call_<remove_if_<lift_<is_even>, listify_<is_<ls_<int_<1>,int_<3>>
 
 If we compare it to type_expr's equivalent with this "syntax protocol" : 
 ```C++
-     pipe_< MetaFunction_1 , MetaFunction_2 , MetaFunction_3>::type
+     eval_pipe_< MetaFunction_1 , MetaFunction_2 , MetaFunction_3>
      // Each meta-function take the output of the previous one as input and pass it to the next.
 
 using namespace type_expr;
 static_assert(
-pipe_< input<i<1>,i<2>,i<3>>, 
+eval_pipe_< input<i<1>,i<2>,i<3>>, 
        remove_if_<lift_<is_even>>, // <-- lift_ is a customization point.
-       is_< i<1>, i<3> >>::type::value, 
+       is_< i<1>, i<3> >>::value, 
 "");
 ```
 Not only did we read from left to right, but also writing is_<Ts...> is actually a superb feature. All the other libraries must wrap the resulting types in their respective type_lists before comparing because the second template parameter is the Continuation meta-function type.
-This allow me to introduce more intrusive but intuitive composition like `static_assert(pipe_<input<i<2>>, plus_<i<3>>, is_<i<5>>>::type::value,"");`
+This allow me to introduce more intrusive but intuitive composition like `static_assert(eval_pipe_<input<i<2>>, plus_<i<3>>, is_<i<5>>>::value,"");`
